@@ -32,36 +32,16 @@
       url = "github:rafaelmardojai/firefox-gnome-theme";
       flake = false;
     };
-    hidviz = {
-      url = "github:ondrejbudai/hidviz";
-      flake = false;
-    };
     home-manager = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:nix-community/home-manager";
-    };
-    jetbrains-jdk = {
-      url = "github:Jetbrains/JetBrainsRuntime/dc8888f2e085fcb387638994627c2e5e8e66bb33";
-      flake = false;
-    };
-    jextract = {
-      url = "github:openjdk/jextract";
-      flake = false;
     };
     kolide = {
       url = "github:kolide/nix-agent";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    libhidx = {
-      url = "github:ondrejbudai/libhidx";
-      flake = false;
-    };
     ligature-el = {
       url = "github:mickeynp/ligature.el";
-      flake = false;
-    };
-    mutter = {
-      url = "git+https://gitlab.gnome.org/Community/Ubuntu/mutter.git?ref=triple-buffering-v4-43";
       flake = false;
     };
     notmuch-notify = {
@@ -74,24 +54,12 @@
     };
     nixos-hardware.url = "github:nixos/nixos-hardware";
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    openjdk-wakefield = {
-      url = "github:openjdk/wakefield/jdk21.0.1-wayland";
-      flake = false;
-    };
     paperwm = {
       url = "github:paperwm/PaperWM/develop";
       flake = false;
     };
-    pass-audit = {
-      url = "github:roddhjav/pass-audit";
-      flake = false;
-    };
     password-store-otp-el = {
       url = "github:tadfisher/password-store-otp.el/executable-vars";
-      flake = false;
-    };
-    portmod = {
-      url = "gitlab:portmod/portmod/v2.5.0";
       flake = false;
     };
     rycee = {
@@ -147,12 +115,6 @@
               android_sdk.accept_license = true;
               permittedInsecurePackages = [
                 "figma-linux-0.10.0"
-                # For sonarr.
-                # BUG: https://github.com/NixOS/nixpkgs/issues/360592
-                "aspnetcore-runtime-6.0.36"
-                "aspnetcore-runtime-wrapped-6.0.36"
-                "dotnet-sdk-6.0.428"
-                "dotnet-sdk-wrapped-6.0.428"
               ];
             }
             // profiles.games;

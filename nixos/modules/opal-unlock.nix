@@ -273,23 +273,6 @@ in
     boot.initrd = mkIf (stage1Filesystems != { }) {
       availableKernelModules = [ "dm_mod" "input_leds" ];
 
-      extraUtilsCommands = mkIf (!config.boot.initrd.systemd.enable) ''
-        copy_bin_and_libs ${pkgs.util-linux}/bin/blockdev
-        copy_bin_and_libs ${cfg.sedutilPackage}/bin/sedutil-cli
-      '';
-
-      extraUtilsCommandsTest = mkIf (!config.boot.initrd.systemd.enable) ''
-        $out/bin/blockdev --version
-        $out/bin/sedutil-cli --help 2>&1 | grep -q "sedutil-cli"
-      '';
-
-      # We need to unlock drives before LVM but after plymouth is set up.
-      preLVMCommands = mkIf (!config.boot.initrd.systemd.enable) (mkOrder 2000 ''
-        ${if config.boot.plymouth.enable then plymouthFunctions else consoleFunctions}
-        ${commonFunctions}
-        ${concatMapStringsSep "\n" unlockCommand stage1OpalDevices}
-      '');
-
       services.udev.rules = ''
         SUBSYSTEM=="nvme", ACTION=="add", TAG+="systemd"
       '';

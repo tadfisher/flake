@@ -25,8 +25,7 @@ with lib;
   accounts.email.accounts."tad@mercury.com".primary = true;
 
   home.packages = with pkgs; [
-    # TODO https://github.com/NixOS/nixpkgs/issues/268737
-    # awscli2
+    awscli2
     buf
     entr
     figma-linux
@@ -50,10 +49,9 @@ with lib;
     };
     obs-studio = {
       enable = true;
-      # BUG https://github.com/NixOS/nixpkgs/issues/556310
-      # plugins = with pkgs.obs-studio-plugins; [
-      #   obs-move-transition
-      # ];
+      plugins = with pkgs.obs-studio-plugins; [
+        obs-move-transition
+      ];
     };
     ssh.matchBlocks."10.0.99.2" = {
       user = "tad";

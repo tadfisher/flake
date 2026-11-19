@@ -6,23 +6,16 @@ with lib;
   boot = {
     kernelPackages = mkDefault pkgs.linuxPackages_latest;
     supportedFilesystems = [ "exfat" ];
-    initrd.systemd.enable = mkDefault true;
     tmp.cleanOnBoot = true;
   };
 
   console = {
     earlySetup = true;
-    # BUG https://github.com/NixOS/nixpkgs/issues/257904
-    # font = "Lat2-Terminus16";
+    font = "Lat2-Terminus16";
     keyMap = "emacs2";
   };
 
   documentation.nixos.enable = false;
-
-  # BUG https://github.com/NixOS/nixpkgs/pull/308884
-  environment.sessionVariables.LD_LIBRARY_PATH = [
-    (makeLibraryPath [ pkgs.pcscliteWithPolkit ])
-  ];
 
   environment.systemPackages = with pkgs; [
     btrfs-progs

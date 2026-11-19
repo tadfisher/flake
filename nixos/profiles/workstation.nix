@@ -6,9 +6,6 @@ mkMerge [
   {
     boot = {
       consoleLogLevel = 0;
-      initrd = {
-        verbose = false;
-      };
       kernelParams = [
         "quiet"
         "boot.shell_on_fail"
@@ -56,7 +53,7 @@ mkMerge [
           enable = true;
           netDevices.brother = {
             model = "MFC-9130CW";
-            ip = "192.168.0.17";
+            ip = "10.0.1.246";
           };
         };
       };

@@ -71,8 +71,7 @@ with lib;
       package = mkDefault (
         pkgs.pass.withExtensions (
           e: with e; [
-            # BUG https://github.com/NixOS/nixpkgs/pull/335757
-            # pass-audit
+            pass-audit
             pass-otp
           ]
         )

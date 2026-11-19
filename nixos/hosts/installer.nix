@@ -8,7 +8,6 @@ with lib;
   # ];
 
   boot = {
-    initrd.systemd.enable = false;
     kernelPackages = pkgs.linuxPackages_latest;
     supportedFilesystems = mkForce [ "btrfs" "vfat" "f2fs" "xfs" "ntfs" "cifs" ];
   };

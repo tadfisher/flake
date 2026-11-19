@@ -88,17 +88,6 @@ in
 
       package = mkDefault pkgs.emacs-nox;
 
-      # TODO Not sure if still needed.
-      overrides = self: super: rec {
-        seq = cfg.package;
-        magit-delta = super.magit-delta.overrideAttrs (attrs: {
-          nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ [ config.programs.git.package ];
-        });
-        treemacs = super.treemacs.overrideAttrs (attrs: {
-          nativeBuildInputs = (attrs.nativeBuildInputs or [ ]) ++ [ pkgs.python3 ];
-        });
-      };
-
       init = {
         enable = true;
         packageQuickstart = true;
@@ -407,7 +396,7 @@ in
             config = ''
               (setopt agent-shell-anthropic-authentication (agent-shell-anthropic-make-authentication
                                                             :api-key #'(auth-source-pass-get "secret" "api.anthropic.com/apikey"))
-                      agent-shell-anthropic-claude-acp-command '("${lib.getExe pkgs.claude-code-acp}"))
+                      agent-shell-anthropic-claude-acp-command '("${lib.getExe pkgs.claude-agent-acp}"))
             '';
           };
 

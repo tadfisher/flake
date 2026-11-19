@@ -107,8 +107,7 @@
       enabled-extensions = with pkgs; [
         gnomeExtensions.bluetooth-quick-connect.extensionUuid
         gnomeExtensions.dash-to-panel.extensionUuid
-        # BUG https://github.com/NixOS/nixpkgs/issues/301380
-        # gnomeExtensions.valent.extensionUuid
+        gnomeExtensions.valent.extensionUuid
         gnomeExtensions.vertical-workspaces.extensionUuid
         # instant-workspace-switcher.uuid
         paperwm.extensionUuid
@@ -178,7 +177,6 @@
     # instant-workspace-switcher
     paperwm
     roboto
-    # BUG https://github.com/NixOS/nixpkgs/issues/301380
     valent
     virt-manager
   ];
