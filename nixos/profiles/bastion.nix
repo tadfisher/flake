@@ -69,7 +69,7 @@ with lib;
             };
           };
         };
-        "id.orion.tad.codes" = {
+        "id.orion.tad.codes" = mkIf config.services.pocket-id.enable {
           forceSSL = true;
           useACMEHost = "orion.tad.codes";
           locations."/" = {
@@ -165,7 +165,7 @@ with lib;
     };
 
     pocket-id = {
-      enable = true;
+      enable = false;
       settings = {
         TRUST_PROXY = true;
         APP_URL = "https://id.orion.tad.codes";

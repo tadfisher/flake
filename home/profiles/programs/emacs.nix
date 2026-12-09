@@ -563,7 +563,11 @@ in
               ${optionalString cfg.init.usePackage.ghostel.enable ''
                 (setopt claude-code-ide-terminal-backend 'ghostel)
               ''}
-              (setopt claude-code-ide-cli-path "${lib.getExe pkgs.claude-code}"
+              (setopt claude-code-ide-cli-path "${
+                lib.getExe (
+                  if config.programs.claude-code.enable then config.programs.claude-code.package else pkgs.claude-code
+                )
+              }"
                       claude-code-ide-no-flicker t)
               (claude-code-ide-emacs-tools-setup)
             '';

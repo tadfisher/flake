@@ -6,6 +6,29 @@
 }:
 with lib;
 
+let
+  tailscaleIPv4 = "100.102.140.2";
+
+  lanInterfaces = [
+    "enp3s0"
+    "enp4s0"
+  ];
+
+  lanOnlyRuleset = pkgs.writeText "lan-only.nft" ''
+    table inet lan-only
+    delete table inet lan-only
+    table inet lan-only {
+      chain input {
+        type filter hook input priority filter; policy accept;
+        iifname != { ${concatMapStringsSep ", " (i: ''"${i}"'') lanInterfaces} } accept
+        ct state established,related accept
+        udp dport ${toString config.services.tailscale.port} accept
+        ip saddr 10.0.0.0/8 accept
+        meta nfproto ipv4 drop
+      }
+    }
+  '';
+in
 {
   imports = [
     ../profiles/core.nix
@@ -114,6 +137,10 @@ with lib;
     };
   };
 
+  networking.hosts = mkIf (tailscaleIPv4 != null) {
+    ${tailscaleIPv4} = attrNames config.services.nginx.virtualHosts;
+  };
+
   nix = {
     gc = {
       automatic = true;
@@ -136,6 +163,13 @@ with lib;
     };
 
     iperf3.enable = true;
+
+    resolved.settings.Resolve.DNSStubListenerExtra = mkIf (tailscaleIPv4 != null) tailscaleIPv4;
+
+    tailscale = {
+      enable = true;
+      extraSetFlags = [ "--accept-dns=false" ];
+    };
 
     nfs.server = {
       enable = true;
@@ -218,6 +252,19 @@ with lib;
         linkConfig.Multicast = true;
         dhcpConfig.UseDomains = true;
       };
+    };
+  };
+
+  systemd.services.lan-only-filter = {
+    description = "Drop public IPv4 connections arriving on LAN interfaces";
+    wantedBy = [ "multi-user.target" ];
+    before = [ "network-pre.target" ];
+    wants = [ "network-pre.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${pkgs.nftables}/bin/nft -f ${lanOnlyRuleset}";
+      ExecStop = "${pkgs.nftables}/bin/nft delete table inet lan-only";
     };
   };
 

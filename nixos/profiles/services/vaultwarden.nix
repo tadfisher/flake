@@ -40,7 +40,7 @@ in
         DOMAIN = "https://${host}";
         SIGNUPS_ALLOWED = false;
         LOG_FILE = "/var/lib/bitwarden_rs/access.log";
-        SSO_ENABLED = true;
+        SSO_ENABLED = config.services.pocket-id.enable;
         SSO_AUTHORITY = "https://id.orion.tad.codes";
         WEB_VAULT_ENABLED = false;
         USE_SENDMAIL = true;

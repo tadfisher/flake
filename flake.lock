@@ -149,22 +149,6 @@
         "type": "github"
       }
     },
-    "flake-compat": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1767039857,
-        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
-        "owner": "NixOS",
-        "repo": "flake-compat",
-        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "flake-compat",
-        "type": "github"
-      }
-    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -178,27 +162,6 @@
         "owner": "hercules-ci",
         "repo": "flake-parts",
         "rev": "ea2630b7470978622c7689a1ff75d2b389175399",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "type": "github"
-      }
-    },
-    "flake-parts_2": {
-      "inputs": {
-        "nixpkgs-lib": [
-          "sentinelone",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1790898470,
-        "narHash": "sha256-zTwuwezD0w3hpga6a6P8emidzAZFyWqlNeRBlpWOOl8=",
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "rev": "024633cd702b10285db5cb19b40ad48d2399ba60",
         "type": "github"
       },
       "original": {
@@ -242,27 +205,6 @@
       "original": {
         "owner": "nix-community",
         "repo": "home-manager",
-        "type": "github"
-      }
-    },
-    "kolide": {
-      "inputs": {
-        "flake-compat": "flake-compat",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794321997,
-        "narHash": "sha256-LkE1oXCcvv/59V5A+gSnsKd2/3bqNCnyphrgCUpyLKc=",
-        "owner": "kolide",
-        "repo": "nix-agent",
-        "rev": "faddc6b4250ddf6cdc341b999b7b9b162f874c89",
-        "type": "github"
-      },
-      "original": {
-        "owner": "kolide",
-        "repo": "nix-agent",
         "type": "github"
       }
     },
@@ -428,7 +370,6 @@
         "emacs-overlay": "emacs-overlay",
         "firefox-gnome-theme": "firefox-gnome-theme",
         "home-manager": "home-manager",
-        "kolide": "kolide",
         "ligature-el": "ligature-el",
         "nix-direnv": "nix-direnv",
         "nixos-hardware": "nixos-hardware",
@@ -438,7 +379,6 @@
         "password-store-otp-el": "password-store-otp-el",
         "rycee": "rycee",
         "sedcli": "sedcli",
-        "sentinelone": "sentinelone",
         "tree-sitter-blueprint": "tree-sitter-blueprint",
         "tree-sitter-typespec": "tree-sitter-typespec",
         "vertical-overview": "vertical-overview"
@@ -474,28 +414,6 @@
         "owner": "gjoyce-ibm",
         "ref": "kernel-keyring",
         "repo": "sedcli",
-        "type": "github"
-      }
-    },
-    "sentinelone": {
-      "inputs": {
-        "flake-parts": "flake-parts_2",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "treefmt-nix": []
-      },
-      "locked": {
-        "lastModified": 1791640377,
-        "narHash": "sha256-SPtblSboSD1I9i8gVMjyVCeCY3kpWauqTImDYy0boN8=",
-        "owner": "devusb",
-        "repo": "sentinelone-nix",
-        "rev": "cdbe13fab64641117260ad2808f2042602094b2b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "devusb",
-        "repo": "sentinelone-nix",
         "type": "github"
       }
     },

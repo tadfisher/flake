@@ -151,18 +151,16 @@ with lib;
         fi
         region="$(echo $allregions |
                   jq --arg REGION_ID "$best" -r '.regions[] | select(.id==$REGION_ID)')"
-        meta_ip="$(echo $region | jq -r '.servers.meta[0].ip')"
-        meta_hostname="$(echo $region | jq -r '.servers.meta[0].cn')"
         wg_ip="$(echo $region | jq -r '.servers.wg[0].ip')"
         wg_hostname="$(echo $region | jq -r '.servers.wg[0].cn')"
         echo "$region" > $STATE_DIRECTORY/region.json
 
         echo Generating token...
-        tokenResponse="$(curl -s -u "$PIA_USER:$PIA_PASS" \
-          --connect-to "$meta_hostname::$meta_ip" \
-          --cacert "${cfg.certificateFile}" \
-          "https://$meta_hostname/authv3/generateToken")"
-        if [ "$(echo "$tokenResponse" | jq -r '.status')" != "OK" ]; then
+        tokenResponse="$(curl -s --location --request POST \
+          --form-string "username=$PIA_USER" \
+          --form-string "password=$PIA_PASS" \
+          "https://www.privateinternetaccess.com/api/client/v2/token")"
+        if [ -z "$(echo "$tokenResponse" | jq -r '.token // empty')" ]; then
           >&2 echo "Failed to generate token. Stopping."
           exit 1
         fi

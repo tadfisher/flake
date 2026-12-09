@@ -36,10 +36,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:nix-community/home-manager";
     };
-    kolide = {
-      url = "github:kolide/nix-agent";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     ligature-el = {
       url = "github:mickeynp/ligature.el";
       flake = false;
@@ -70,13 +66,6 @@
       url = "github:gjoyce-ibm/sedcli/kernel-keyring";
       flake = false;
     };
-    sentinelone = {
-      url = "github:devusb/sentinelone-nix";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "";
-      };
-    };
     tree-sitter-blueprint = {
       url = "github:huanie/tree-sitter-blueprint";
       flake = false;
@@ -100,8 +89,11 @@
 
       eachSystem = genAttrs systems;
 
-      pkgsBySystem = eachSystem (
-        system:
+      mkPkgs =
+        {
+          system,
+          overlays ? [ ],
+        }:
         import inputs.nixpkgs {
           inherit system;
 
@@ -123,21 +115,52 @@
             (inputs.android-nixpkgs.overlays.default)
             (inputs.claude-code-nix.overlays.default)
             (inputs.nix-direnv.overlays.default)
-            (inputs.sentinelone.overlays.default)
             (self.overlays.default)
-          ];
-        }
-      );
+          ]
+          ++ overlays;
+        };
 
-      mkNixosConfiguration =
-        name:
+      pkgsBySystem = eachSystem (system: mkPkgs { inherit system; });
+
+      mkHomeModule =
+        homeConfig:
         {
+          config,
+          lib,
+          pkgs,
+          ...
+        }:
+        {
+          imports = [
+            inputs.android-nixpkgs.hmModule
+            (import inputs.rycee { inherit pkgs; }).hmModules.emacs-init
+            self.hmModules.programs.devhelp
+            self.hmModules.programs.emacs-lsp
+            self.hmModules.programs.inkscape
+            self.hmModules.programs.notmuch-notify
+            self.hmModules.programs.pass-git-helper
+            self.hmModules.services.adb
+            self.hmModules.services.gnirehtet
+            homeConfig
+          ];
+
+          systemd.user.sessionVariables."NIX_PATH" =
+            mkForce "nixpkgs=${config.xdg.dataHome}/nixpkgs\${NIX_PATH:+:}$NIX_PATH";
+        };
+
+      mkNixosSystem =
+        {
+          name,
           system,
           config,
           modules ? [ ],
+          home ? null,
+          pkgs ? pkgsBySystem.${system},
+          specialArgs ? { },
+          revision ? self.rev or null,
         }:
-        nameValuePair name (nixosSystem {
-          inherit system;
+        nixosSystem {
+          inherit system specialArgs;
 
           modules =
             modules
@@ -145,7 +168,7 @@
               self.nixosModules.boot.opal-unlock
               self.nixosModules.services.pia-vpn
 
-              ({ pkgs, ... }: {
+              {
                 environment.etc.nixpkgs.source = inputs.nixpkgs;
                 networking.hostName = name;
                 nix = {
@@ -162,78 +185,49 @@
                     };
                   };
                 };
-                nixpkgs.pkgs = pkgsBySystem.${system};
-                system.configurationRevision = mkIf (self ? rev) self.rev;
-              })
+                nixpkgs.pkgs = pkgs;
+                system.configurationRevision = mkIf (revision != null) revision;
+              }
 
               config
             ]
-            ++ (optionals (self.hmConfigurations ? ${name}) [
+            ++ (optionals (home != null) [
               inputs.home-manager.nixosModules.home-manager
               {
                 home-manager = {
                   useGlobalPkgs = true;
                   useUserPackages = true;
-                  users.tad = self.hmConfigurations.${name};
+                  extraSpecialArgs = specialArgs;
+                  users.tad = mkHomeModule home;
                 };
               }
             ]);
-        });
+        };
 
-      mkHomeConfiguration =
-        name:
-        { system, config }:
-        let
-          homeConfig = config;
-        in
-        nameValuePair name (
-          {
-            config,
-            lib,
-            pkgs,
-            ...
-          }:
-          {
-            imports = [
-              inputs.android-nixpkgs.hmModule
-              (import inputs.rycee { inherit pkgs; }).hmModules.emacs-init
-              self.hmModules.programs.devhelp
-              self.hmModules.programs.emacs-lsp
-              self.hmModules.programs.inkscape
-              self.hmModules.programs.notmuch-notify
-              self.hmModules.programs.pass-git-helper
-              self.hmModules.services.adb
-              self.hmModules.services.gnirehtet
-              homeConfig
-            ];
+      homeHosts = {
+        kepler = ./home/hosts/kepler.nix;
+        tycho = ./home/hosts/tycho.nix;
+      };
 
-            systemd.user.sessionVariables."NIX_PATH" =
-              mkForce "nixpkgs=${config.xdg.dataHome}/nixpkgs\${NIX_PATH:+:}$NIX_PATH";
+      mkNixosConfiguration =
+        name: args:
+        mkNixosSystem (
+          {
+            inherit name;
+            home = homeHosts.${name} or null;
           }
+          // args
         );
 
     in
     {
       formatter = eachSystem (system: pkgsBySystem.${system}.nixfmt);
 
-      hmConfigurations = mapAttrs' mkHomeConfiguration {
-        euler = {
-          system = "x86_64-linux";
-          config = ./home/hosts/euler.nix;
-        };
-        imes = {
-          system = "x86_64-linux";
-          config = ./home/hosts/imes.nix;
-        };
-        kepler = {
-          system = "x86_64-linux";
-          config = ./home/hosts/kepler.nix;
-        };
-        tycho = {
-          system = "x86_64-linux";
-          config = ./home/hosts/tycho.nix;
-        };
+      lib = {
+        inherit mkHomeModule mkNixosSystem mkPkgs;
       };
+
+      hmConfigurations = mapAttrs (_: mkHomeModule) homeHosts;
 
       hmModules = {
         programs = {
@@ -251,23 +245,7 @@
         };
       };
 
-      nixosConfigurations = mapAttrs' mkNixosConfiguration {
-        euler = {
-          system = "x86_64-linux";
-          config = ./nixos/hosts/euler.nix;
-          modules = [
-            inputs.nixos-hardware.nixosModules.lenovo-thinkpad-p14s-amd-gen1
-          ];
-        };
-        imes = {
-          system = "x86_64-linux";
-          config = ./nixos/hosts/imes.nix;
-          modules = [
-            inputs.kolide.nixosModules.kolide-launcher
-            inputs.nixos-hardware.nixosModules.lenovo-thinkpad-p14s-amd-gen4
-            inputs.sentinelone.nixosModules.sentinelone
-          ];
-        };
+      nixosConfigurations = mapAttrs mkNixosConfiguration {
         installer = {
           system = "x86_64-linux";
           config = ./nixos/hosts/installer.nix;

@@ -104,7 +104,7 @@ in
     after = [ "pia-vpn.service" ];
     bindsTo = [ "pia-vpn.service" ];
     requires = [ "network.target" ];
-    wantedBy = [ "multi-user.target" ];
+    wantedBy = [ "multi-user.target" "pia-vpn.service" ];
 
     serviceConfig = {
       ExecStart = mkForce ''
