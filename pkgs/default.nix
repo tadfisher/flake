@@ -6,7 +6,6 @@
 let
   inherit (pkgs)
     callPackage
-    pkgsi686Linux
     ;
 in
 {
@@ -15,7 +14,7 @@ in
   firefox-gnome-theme = callPackage ./firefox-gnome-theme { src = inputs.firefox-gnome-theme; };
 
   mfc9130cw-cupswrapper = callPackage ./mfc9130cwcupswrapper { };
-  mfc9130cwlpr = pkgsi686Linux.callPackage ./mfc9130cwlpr { };
+  mfc9130cwlpr = callPackage ./mfc9130cwlpr { };
 
   notmuch-notify = callPackage ./notmuch-notify {
     src = inputs.notmuch-notify;

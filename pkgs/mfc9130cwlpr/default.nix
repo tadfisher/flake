@@ -10,6 +10,7 @@
 , gawk
 , file
 , makeWrapper
+, pkgsi686Linux
 }:
 
 stdenv.mkDerivation rec {
@@ -34,7 +35,7 @@ stdenv.mkDerivation rec {
 
     sed -i '/GHOST_SCRIPT=/c\GHOST_SCRIPT=gs' $out/opt/brother/Printers/mfc9130cw/lpd/psconvertij2
 
-    patchelf --set-interpreter ${stdenv.cc.libc.out}/lib/ld-linux.so.2 $out/opt/brother/Printers/mfc9130cw/lpd/brmfc9130cwfilter
+    patchelf --set-interpreter ${pkgsi686Linux.glibc.out}/lib/ld-linux.so.2 $out/opt/brother/Printers/mfc9130cw/lpd/brmfc9130cwfilter
 
     mkdir -p $out/lib/cups/filter/
     ln -s $out/opt/brother/Printers/mfc9130cw/lpd/filtermfc9130cw $out/lib/cups/filter/brother_lpdwrapper_mfc9130cw
