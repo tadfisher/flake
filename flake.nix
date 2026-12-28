@@ -172,7 +172,11 @@
                 environment.etc.nixpkgs.source = inputs.nixpkgs;
                 networking.hostName = name;
                 nix = {
-                  extraOptions = "experimental-features = nix-command flakes auto-allocate-uids";
+                  settings.experimental-features = [
+                    "nix-command"
+                    "flakes"
+                    "auto-allocate-uids"
+                  ];
                   nixPath = [ "nixpkgs=${inputs.nixpkgs}" ];
                   registry = {
                     self.flake = self;

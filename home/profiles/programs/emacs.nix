@@ -1851,9 +1851,9 @@ in
 
           password-store-otp = {
             enable = true;
+            # password-store-otp-screenshot-command "${pkgs.gnome-screenshot}/bin/gnome-screenshot -a -f"
             config = ''
               (setq password-store-otp-qrencode-executable "${pkgs.qrencode}/bin/qrencode"
-                    password-store-otp-screenshot-command "${pkgs.gnome-screenshot}/bin/gnome-screenshot -a -f"
                     password-store-otp-zbarimg-executable "${pkgs.zbar}/bin/zbarimg")
             '';
           };
